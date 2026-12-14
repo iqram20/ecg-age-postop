@@ -1,61 +1,44 @@
-# Postoperative findings and interpretation (manuscript revision 2)
+# Postoperative findings — manuscript-aligned summary (December 2026)
 
-This document provides **aggregate, manuscript-linked context** for the *under-review* study, *Morphology-aware deep learning for ECG-derived age estimation and its association with postoperative outcomes*. It does not release the study's statistical-analysis code, patient records, mortality labels, event dates, predicted ages, or executable clinical risk models. The public repository remains **inference source only**, without trained weights.
+This document summarizes **aggregate findings** from the under-review manuscript *Morphology-aware deep learning for ECG-derived age estimation and its association with postoperative outcomes*. Results are **not recalculated** by this public, inference-source-only repository. No patient-level data, trained model weights, outcome models, or cohort extraction code are distributed.
 
-## Cohort and source-outcome limits
+## Primary and historical surgical cohorts
 
-The original frozen surgery-linked cohort comprised 58,447 people (one selected ECG per patient). Date-level comparison to the earliest major-procedure index found:
+The **primary surgical analysis** includes **42,945** participants: **37,075** with an ECG on an earlier calendar date than the major-surgery index and **5,870** with an ECG before noon on the index date. Surgery start times were unavailable. Thus, the relative timing of same-day ECGs and surgery cannot be established, and some recordings could have been obtained after surgery. There was no maximum ECG-to-surgery lookback interval.
 
-| ECG acquisition date relative to surgery index | Participants |
+The larger **historical surgery-linked cohort** contained **58,447** participants (37,075 earlier-date, 19,873 same-date, 1,499 later-date ECGs). It is retained only as a historical linkage/timing sensitivity sample, **not** the denominator for the primary postoperative results below. These populations must not be conflated.
+
+## Primary adjusted associations (n = 42,945)
+
+Greater raw ECG age gap (**AgeGap**, predicted ECG-derived age minus chronological age) was associated with the following **recorded** outcomes in multivariable observational models, per +10 years of AgeGap:
+
+| Recorded endpoint | Adjusted OR (95% CI) |
 | --- | ---: |
-| Strictly earlier calendar day | 37,075 |
-| Same calendar day; intra-day ordering unknown | 19,873 |
-| Later calendar day | 1,499 |
-| Total | 58,447 |
+| 30-day mortality | 1.183 (1.105–1.267) |
+| 1-year mortality | 1.141 (1.098–1.185) |
+| Postoperative acute kidney injury (AKI) | 1.144 (1.104–1.185) |
+| Postoperative ICU indicator | 1.058 (1.026–1.091) |
+| 30-day readmission | 1.032 (1.001–1.063) |
+| 1-year major adverse cardiovascular events (MACE) | 1.099 (1.032–1.171) |
 
-The separate admission-consistent timing cohort excluded 50 index-after-discharge records (n = 58,397); its strictly earlier ECG subset was n = 37,031. These are **not interchangeable populations**. A same-day ECG cannot be certified preoperative from procedure calendar dates alone.
+Primary adjustment included chronological age and its quadratic term, sex, ischemic heart disease, heart failure, cerebrovascular disease, high-risk surgery, diabetes, renal dysfunction, and non-elective surgical urgency. These are associations rather than causal effects or validated preoperative predictions. ICU outcome indicators did not distinguish planned and unplanned stays; follow-up outside the contributing clinical data source may be incomplete.
 
-The primary observational associations retain the frozen source-defined 30-day mortality, 1-year mortality, AKI, ICU utilization, 30-day readmission, and 1-year MACE indicators. Death-date matching against MIMIC-IV 3.1 verified concordance of the 13,057 observed dates, **not complete 365-day follow-up** from each surgical index. AKI measurement availability and linkage are imperfect; ICU use does not distinguish planned from unplanned admission; some readmissions and nonfatal MACE outside contributing facilities may be missed. Accordingly, findings are **retrospective associations**, not causal perioperative effects.
+## Incremental prediction (n = 42,945)
 
-## Reported primary association results
+Five-fold out-of-fold (OOF) clinical-only logistic models were compared with the same clinical model plus frozen raw AgeGap. Across six recorded outcomes, **ΔAUROC ranged from −0.0005 to +0.0018**. For 30-day mortality, AUROC rose from **0.8199 to 0.8213** (reported ΔAUROC **+0.0013**, 95% CI **−0.0002 to +0.0030**, with a slight difference between rounded endpoints and the underlying difference). The manuscript reports **+0.0010** for 1-year mortality. Paired class-stratified bootstrap intervals were calculated on fixed OOF predictions, so they do not account for refitting variability. Incremental discrimination is small and has not been externally validated.
 
-The full frozen cohort's multivariable-adjusted odds ratios per +10-year **raw ECG AgeGap** were:
+Separately, the age-adjusted **ΔECG-age** used in the main association analyses was fitted *only in the development cohort*, then applied unchanged to the surgical cohort. This is **not** interchangeable with fold-wise age correction in exploratory predictive comparisons.
 
-| Source-defined endpoint | Adjusted OR (95% CI) |
-| --- | --- |
-| Recorded 30-day mortality | 1.224 (1.157–1.294) |
-| Recorded 1-year mortality | 1.153 (1.116–1.191) |
-| Recorded postoperative AKI | 1.123 (1.094–1.154) |
-| Recorded ICU indicator | 1.100 (1.076–1.125) |
-| Recorded 30-day readmission | 1.043 (1.017–1.070) |
-| Recorded 1-year MACE | 1.141 (1.089–1.195) |
+## Important interpretation limitations
 
-The adjusted models included chronological age, age squared, sex, ischemic heart disease, heart failure, cerebrovascular disease, high-risk surgery, diabetes, renal dysfunction, and non-elective urgency. Significant regression coefficients do **not** imply strong patient-level discrimination or decision benefit.
-
-## Exploratory head-to-head mortality discrimination
-
-An additional exploratory comparison used five-fold stratified out-of-fold logistic predictions on the original full and strictly earlier-date cohorts. Evaluation retained the natural event distribution, without 1:1 survivor undersampling, oversampling, or class weighting. The clinical baseline included age and age squared, sex, the individual RCRI-related components, and urgency.
-
-| Cohort | Recorded outcome | Events | Clinical AUROC | Clinical + raw AgeGap AUROC | Paired ΔAUROC (95% bootstrap CI) |
-| --- | --- | ---: | ---: | ---: | --- |
-| Full (n = 58,447) | 30-day mortality | 2,290 | 0.80732 | 0.81001 | +0.00269 (+0.00086 to +0.00452) |
-| Full (n = 58,447) | 1-year mortality | 7,195 | 0.76983 | 0.77135 | +0.00152 (+0.00062 to +0.00240) |
-| Strictly earlier (n = 37,075) | 30-day mortality | 1,231 | 0.82586 | 0.82650 | +0.00065 (−0.00149 to +0.00243) |
-| Strictly earlier (n = 37,075) | 1-year mortality | 4,451 | 0.77912 | 0.78024 | +0.00111 (+0.00015 to +0.00209) |
-
-In the strictly earlier-date subgroup, standalone AUROCs for **predicted ECG age / raw AgeGap / surgical cross-fitted age residual / exploratory ±5-year residual categories** were **0.6966 / 0.4795 / 0.5895 / 0.5755** for 30-day mortality and **0.6907 / 0.5194 / 0.5733 / 0.5621** for 1-year mortality. The exploratory residual **was derived through cross-fitting in the surgical cohort** and is **not** the independently development-frozen residual reported in the manuscript's main age-residualization analysis (which uses ±1 development SD categories). The category thresholds, regression strategy and evaluation cohort therefore should not be conflated.
-
-Within clinical models containing chronological age, raw AgeGap and predicted ECG age are mathematically reparameterizations: predicted ECG age = chronological age + AgeGap. Their out-of-fold predictions in this comparison were numerically near-identical. A weak *standalone* AgeGap AUROC does not imply that it contains no conditional mortality association.
-
-Intervals above were obtained from 1,000 class-stratified **paired bootstrap resamples of fixed out-of-fold risks**. They do not incorporate refitting the outcome models, do not adjust for multiple exploratory comparisons, and do not establish external validation or clinically meaningful net benefit. **Changes in AUROC are very small**, and the earlier-date 30-day interval includes zero.
+- The model predicts chronological age from an ECG; its age gap is **not** a validated measurement of biological age.
+- Same-day ECG timing relative to surgery cannot be established without surgery timestamps.
+- Clinical diagnoses and recorded postoperative endpoints are subject to source-data timing and ascertainment limitations.
+- A retrospective association and a small increment in OOF AUROC do not establish patient-level clinical decision utility.
+- Historical 58,447-person analyses reported during earlier revisions should not be substituted for the **42,945-person primary** manuscript estimates.
 
 ## Release boundary
 
-This public repository permits inspection of the frozen inference architecture and input processing **only**; it does not provide:
+This repository supplies the frozen inference architecture, input preprocessing, synthetic validation, and a single-record WFDB prediction CLI. It **does not** release model weights, cohort membership, patient ECGs, predictions, outcomes, model training code, clinical risk model scripts, or statistical/figure pipelines. See [availability](AVAILABILITY.md), [model card](MODEL_CARD.md), and the repository [README](../README.md).
 
-- Trained model checkpoints or individual patient predictions.
-- MIMIC-IV or external patient-level clinical/ECG data.
-- Clinical risk prediction code, statistical-analysis pipeline, or supplementary figure/table generation source.
-- Exact study-cohort membership and outcome labeling machinery.
-
-Scientific estimates above are reported for context, not reproduced by the software here. For more details on permitted uses, see [MODEL_CARD.md](MODEL_CARD.md) and [AVAILABILITY.md](AVAILABILITY.md). The manuscript remains under review; do not cite these repository notes as an accepted journal publication.
+**Publication status:** manuscript under review; no journal acceptance or published DOI is claimed.
