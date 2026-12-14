@@ -12,27 +12,25 @@ A focused Python implementation of the frozen **CNN–TCN–Transformer** ECG-ag
 
 ## Study at a glance
 
-The model was developed using the non-surgical MIMIC-IV-ECG cohort, evaluated in a locked holdout and a separate surgery-linked cohort, and tested without retraining on the independent EchoNext cohort.
+The model was developed using non-surgical MIMIC-IV-ECG training and development sets, evaluated in a locked control test set and a timing-restricted MIMIC-IV surgical cohort, and tested without retraining on independent EchoNext data.
 
 | Evaluation population | Participants | Frozen-model MAE | R² |
 | :-- | --: | --: | --: |
 | MIMIC-IV-ECG non-surgical **locked test** | 19,431 | 7.364 years | 0.787 |
-| MIMIC-IV surgery-linked **domain shift** | 58,447 | 7.810 years | 0.613 |
+| MIMIC-IV **primary surgical domain shift** | 42,945 | 7.650 years | 0.645 |
 | **EchoNext** external zero-shot validation | 5,278 | 8.905 years | 0.470 |
 
 These are **manuscript-reported cohort-level results**, not metrics recalculated by this public repository. Training and development partitions contained 68,005 and 9,716 non-surgical participants, respectively. Results should be interpreted in the context of age-dependent prediction bias, domain shift, de-identification, and ascertainment limitations documented in the manuscript.
 
 ### Clinical relevance and interpretation
 
-ECG-derived age provides a deep learning–based estimate of age-associated cardiovascular characteristics captured by the 12-lead electrocardiogram. The difference between ECG-derived age and chronological age (ECG AgeGap) is a retrospective ECG phenotype; it is **not** an independently validated measure of biological aging. In the frozen study, greater AgeGap was associated with six *recorded*, surgery-linked outcomes after adjustment for measured clinical factors. These associations are not causal and do not establish prospective risk-prediction utility.
+ECG-derived age provides a deep learning–based estimate of age-associated cardiovascular characteristics captured by the 12-lead electrocardiogram. The difference between ECG-derived age and chronological age (ECG age gap, or AgeGap) is a retrospective ECG phenotype; it is **not** an independently validated measure of biological aging. In the frozen study, greater AgeGap was associated with six *recorded*, surgery-linked outcomes after adjustment for measured clinical factors. These associations are not causal and do not establish prospective risk-prediction utility.
 
-**Surgical timing matters:** Among 58,447 surgery-linked participants, 37,075 ECGs were dated strictly before the earliest major-surgery index calendar date, 19,873 were dated on the same day (within-day ordering unavailable), and 1,499 were dated afterward. The manuscript therefore distinguishes the original surgery-linked sample from restricted calendar-date analyses. Recorded 1-year mortality follow-up was not independently complete for every participant, and ICU use was not adjudicated as planned or unplanned.
+**Surgical timing matters:** The primary surgical cohort comprises **42,945** people: 37,075 ECGs on an earlier calendar date than surgery and 5,870 recorded before noon on the index date. Surgery start times were unavailable, so ECGs recorded on the index date cannot be verified as preoperative. The larger **58,447-person historical surgery-linked cohort** (37,075 earlier date, 19,873 same date, 1,499 later date) is **not** the primary analysis cohort.
 
-**Incremental discrimination is small:** In exploratory five-fold out-of-fold clinical-model comparisons on the strictly earlier-index-date subgroup (n = 37,075), the clinical-only AUROC was 0.82586 for recorded 30-day mortality and 0.77912 for recorded 1-year mortality. Adding raw AgeGap gave AUROCs of 0.82650 and 0.78024 (paired ΔAUROC +0.00065 [95% bootstrap CI −0.00149 to +0.00243] and +0.00111 [95% CI +0.00015 to +0.00209], respectively). These fixed-prediction bootstrap intervals do **not** include model-refitting uncertainty, and differences are not evidence of validated clinical utility. No survivors were undersampled to balance mortality classes.
+**Primary postoperative associations:** In adjusted analyses of the 42,945-person cohort, higher AgeGap was associated with six recorded outcomes, with adjusted odds ratios per +10 years ranging from **1.032 to 1.183**. These are retrospective, noncausal associations with limitations in outcome ascertainment.
 
-The additional exploratory *surgical-cohort cross-fitted* age residual used for those comparisons is **not** the separate development-frozen residual used elsewhere in the manuscript. The strictly earlier-index cohort (n = 37,075) is also distinct from the manuscript's admission-consistent strictly earlier cohort (n = 37,031). See [study-results interpretation](docs/POSTOPERATIVE_FINDINGS.md).
-
-This repository provides frozen ECG-Age **inference source only**; it does not ship the mortality models, patient-level data, underlying study workflows, or model weights. Prospective independent validation is required before individual clinical use.
+**Incremental discrimination is small:** In five-fold out-of-fold comparisons on **n = 42,945**, adding AgeGap to the clinical baseline changed AUROC by **−0.0005 to +0.0018** across six outcomes. For recorded 30-day mortality, AUROC was **0.8199** (clinical only) versus **0.8213** (plus AgeGap); ΔAUROC was **+0.0013** (95% bootstrap CI **−0.0002 to +0.0030**). CIs condition on fixed out-of-fold predictions and do not include model-refitting uncertainty. These findings do **not** establish prospective clinical utility. See [postoperative findings](docs/POSTOPERATIVE_FINDINGS.md).
 
 ## How the model works
 
@@ -113,7 +111,8 @@ ecg-age-postop/
 ├── docs/
 │   ├── AVAILABILITY.md         # data, weights and code release boundary
 │   ├── INFERENCE.md            # installation, input contract and CLI
-│   └── MODEL_CARD.md           # model purpose, evaluation and limitations
+│   ├── MODEL_CARD.md           # model purpose, evaluation and limitations
+│   └── POSTOPERATIVE_FINDINGS.md # aggregate, manuscript-aligned postoperative findings
 ├── scripts/
 │   ├── infer_single.py         # WFDB single-record prediction
 │   └── validate_standalone.py  # synthetic + optional local checkpoint test
